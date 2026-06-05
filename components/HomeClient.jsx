@@ -9,6 +9,18 @@ import Testimonials from './Testimonials';
 import CtaBand from './CtaBand';
 import WhatsAppCapture from './WhatsAppCapture';
 
+/* Map service categories to hub page slugs */
+const CATEGORY_HUB = {
+  'Climatización': '/servicios/aire-acondicionado-en-santiago',
+  'Plomería': '/servicios/plomero-en-santiago',
+  'Electricidad': '/servicios/electricista-en-santiago',
+  'Línea Blanca': '/servicios/reparacion-de-electrodomesticos-en-santiago',
+  'Limpieza': '/servicios/limpieza-profesional-en-santiago',
+  'Seguridad': '/servicios/camaras-de-seguridad-en-santiago',
+  'Lavandería': '/servicios/lavanderia-a-domicilio-en-santiago',
+  'Refrigeración Comercial': '/servicios/refrigeracion-comercial-en-santiago',
+};
+
 export default function HomeClient({ pages }) {
   const router = useRouter();
 
@@ -17,12 +29,13 @@ export default function HomeClient({ pages }) {
       <HeroSearch
         pages={pages}
         onSelectService={(page) => page ? router.push(`/servicio/${page.slug}`) : router.push('/contact')}
+        categoryHubs={CATEGORY_HUB}
       />
       <ServicesCarousel
         pages={pages}
         onSelectCategory={(cat) => {
-          const match = pages.find(p => p.serviceCategory === cat.serviceCategory);
-          match ? router.push(`/servicio/${match.slug}`) : router.push('/contact');
+          const hub = CATEGORY_HUB[cat.serviceCategory];
+          router.push(hub || '/contact');
         }}
       />
       <SectorsMap />

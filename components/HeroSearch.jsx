@@ -21,7 +21,7 @@ const CHIPS = [
   { label: 'Recoger ropa sucia',       cat: 'Lavandería'     },
 ];
 
-const HeroSearch = ({ pages = [], onSelectService }) => {
+const HeroSearch = ({ pages = [], onSelectService, categoryHubs = {} }) => {
   const [query, setQuery] = React.useState('');
   const [focused, setFocused] = React.useState(false);
   const inputRef = React.useRef(null);
@@ -53,15 +53,20 @@ const HeroSearch = ({ pages = [], onSelectService }) => {
   };
 
   const handleChip = ({ label, cat }) => {
-    // Si hay páginas cargadas, navega directo al primer resultado de esa categoría
-    const match = pages.find(p => p.serviceCategory === cat);
-    if (match) {
-      onSelectService && onSelectService(match);
+    // If a hub page exists for this category, go there (city-level)
+    const hub = categoryHubs[cat];
+    if (hub) {
+      router.push(hub);
     } else {
-      // Firestore aún no cargó o no hay páginas — muestra resultados en el buscador
-      setQuery(label);
-      setFocused(true);
-      inputRef.current?.focus();
+      // Fallback: search in pages
+      const match = pages.find(p => p.serviceCategory === cat);
+      if (match) {
+        onSelectService && onSelectService(match);
+      } else {
+        setQuery(label);
+        setFocused(true);
+        inputRef.current?.focus();
+      }
     }
   };
 
