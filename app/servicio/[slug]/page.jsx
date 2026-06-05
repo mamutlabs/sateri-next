@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { getDocument, runQuery } from '@/lib/firestore';
 import { getEnrichmentContent } from '@/lib/content-enrichment';
 import { getOgImage } from '@/lib/og-images';
+import { getAllHubs } from '@/lib/hub-data';
 import SEOPageClient from '@/components/SEOPageClient';
 
 export const revalidate = 86400;
@@ -117,12 +118,14 @@ export default async function SEOPage({ params }) {
     url: `https://sateri.do/servicio/${slug}`,
   };
 
+  const hubMatch = getAllHubs().find(h => h.category === seoData.serviceCategory);
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'SATERI', item: 'https://sateri.do' },
-      { '@type': 'ListItem', position: 2, name: seoData.serviceCategory, item: `https://sateri.do/servicio/${slug}` },
+      ...(hubMatch ? [{ '@type': 'ListItem', position: 2, name: seoData.serviceCategory, item: `https://sateri.do/servicios/${hubMatch.slug}` }] : []),
+      { '@type': 'ListItem', position: hubMatch ? 3 : 2, name: seoData.h1, item: `https://sateri.do/servicio/${slug}` },
     ],
   };
 
