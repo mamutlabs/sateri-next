@@ -2,6 +2,18 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getArticleBySlug, getAllSlugs, getAllArticles } from '@/lib/blog-data';
 
+const SITE_URL = 'https://sateri.do';
+
+const CATEGORY_HUB = {
+  'Climatización': { slug: '/servicios/aire-acondicionado-en-santiago', label: 'Servicio de climatización en Santiago' },
+  'Plomería': { slug: '/servicios/plomero-en-santiago', label: 'Plomero en Santiago' },
+  'Electricidad': { slug: '/servicios/electricista-en-santiago', label: 'Electricista en Santiago' },
+  'Línea Blanca': { slug: '/servicios/reparacion-de-electrodomesticos-en-santiago', label: 'Reparación de electrodomésticos en Santiago' },
+  'Limpieza': { slug: '/servicios/limpieza-profesional-en-santiago', label: 'Limpieza profesional en Santiago' },
+  'Seguridad': { slug: '/servicios/camaras-de-seguridad-en-santiago', label: 'Cámaras de seguridad en Santiago' },
+  'Lavandería': { slug: '/servicios/lavanderia-a-domicilio-en-santiago', label: 'Lavandería a domicilio en Santiago' },
+};
+
 export function generateStaticParams() {
   return getAllSlugs().map((slug) => ({ slug }));
 }
@@ -24,13 +36,13 @@ export async function generateMetadata({ params }) {
         publishedTime: `${article.publishedAt}T08:00:00-04:00`,
         section: article.category,
       },
-      images: [{ url: article.imageUrl, width: 1200, height: 630, alt: article.title }],
+      images: [{ url: article.imageUrl.startsWith('/') ? `${SITE_URL}${article.imageUrl}` : article.imageUrl, width: 1200, height: 630, alt: article.title }],
     },
     twitter: { card: 'summary_large_image' },
   };
 }
 
-const CATEGORY_ICONS = {
+const CATEGORY_ICONS_MAP = {
   'Climatización': 'ac_unit',
   'Plomería': 'plumbing',
   'Electricidad': 'bolt',
@@ -50,28 +62,32 @@ export default async function BlogArticle({ params }) {
     year: 'numeric', month: 'long', day: 'numeric',
   });
 
+  const absoluteImage = article.imageUrl.startsWith('/') ? `${SITE_URL}${article.imageUrl}` : article.imageUrl;
+  const hub = CATEGORY_HUB[article.category];
+
   const articleSchema = {
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: article.title,
     description: article.metaDescription,
-    image: article.imageUrl,
+    image: absoluteImage,
     datePublished: `${article.publishedAt}T08:00:00-04:00`,
-    url: `https://sateri.do/blog/${article.slug}`,
+    dateModified: `${article.publishedAt}T08:00:00-04:00`,
+    url: `${SITE_URL}/blog/${article.slug}`,
     author: {
       '@type': 'Organization',
       name: 'SATERI',
-      url: 'https://sateri.do',
+      url: SITE_URL,
     },
     publisher: {
       '@type': 'Organization',
       name: 'SATERI',
-      url: 'https://sateri.do',
-      logo: { '@type': 'ImageObject', url: 'https://sateri.do/assets/icon-512.png' },
+      url: SITE_URL,
+      logo: { '@type': 'ImageObject', url: `${SITE_URL}/assets/icon-512.png` },
     },
     mainEntityOfPage: {
       '@type': 'WebPage',
-      '@id': `https://sateri.do/blog/${article.slug}`,
+      '@id': `${SITE_URL}/blog/${article.slug}`,
     },
     articleSection: article.category,
     wordCount: article.sections.reduce((sum, s) => sum + s.paragraphs.join(' ').split(' ').length, 0),
@@ -104,7 +120,7 @@ export default async function BlogArticle({ params }) {
           </Link>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(255,255,255,.1)', border: '1px solid rgba(255,255,255,.2)', borderRadius: 9999, padding: '6px 14px', marginTop: 24, marginBottom: 20 }}>
             <span className="material-symbols-outlined" style={{ color: '#96f996', fontSize: 14 }}>
-              {CATEGORY_ICONS[article.category] || 'build'}
+              {CATEGORY_ICONS_MAP[article.category] || 'build'}
             </span>
             <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase', color: '#fff' }}>
               {article.category}
@@ -169,6 +185,18 @@ export default async function BlogArticle({ params }) {
               </a>
             </div>
           </div>
+
+          {/* Hub link */}
+          {hub && (
+            <div style={{ marginTop: 32, padding: '20px 24px', background: '#f4f7f6', borderRadius: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+              <span style={{ fontFamily: 'Inter', fontSize: 14, color: '#414846' }}>
+                ¿Busca un técnico de {article.category.toLowerCase()} en Santiago?
+              </span>
+              <Link href={hub.slug} style={{ fontFamily: 'Inter', fontSize: 14, fontWeight: 700, color: '#122c26', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}>
+                {hub.label} <span className="material-symbols-outlined" style={{ fontSize: 16 }}>arrow_forward</span>
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 
@@ -189,7 +217,7 @@ export default async function BlogArticle({ params }) {
                     <div style={{ padding: 20 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
                         <span className="material-symbols-outlined" style={{ fontSize: 14, color: '#96f996' }}>
-                          {CATEGORY_ICONS[r.category] || 'build'}
+                          {CATEGORY_ICONS_MAP[r.category] || 'build'}
                         </span>
                         <span style={{ fontFamily: 'Inter', fontSize: 11, fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase', color: '#6b7280' }}>
                           {r.category}
