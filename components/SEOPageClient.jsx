@@ -1,17 +1,37 @@
 'use client';
 import React from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import ContactForm from './ContactForm';
 import SEOContent from './SEOContent';
 import TrustSignals from './TrustSignals';
 import WhatsAppCapture from './WhatsAppCapture';
 import BTUCalculator from './BTUCalculator';
 
-const TESTIMONIALS = [
+const TESTIMONIAL_POOL = [
   { name: 'María González', sector: 'Villa Olga', rating: 5, text: 'Llegaron el mismo día, repararon el A/C en menos de dos horas y dejaron todo limpio. El técnico fue muy profesional.' },
   { name: 'Carlos Marte', sector: 'Los Jardines', rating: 5, text: 'Excelente servicio. Me dieron el diagnóstico y el precio antes de empezar. Sin sorpresas. Lo recomiendo totalmente.' },
   { name: 'Laura Féliz', sector: 'Cerros de Gurabo', rating: 5, text: 'Ya los he llamado dos veces y siempre la misma calidad. Técnicos puntuales y honestos. SATERI es mi opción fija.' },
+  { name: 'Roberto Almánzar', sector: 'Bella Vista Norte', rating: 5, text: 'Rápidos y eficientes. El técnico llegó en 45 minutos y resolvió el problema de la tubería sin tener que picar toda la pared.' },
+  { name: 'Ana Peña', sector: 'El Dorado', rating: 5, text: 'Contraté el servicio de limpieza de tinaco y quedé impresionada. Profesionales, limpios y con muy buena atención al cliente.' },
+  { name: 'Miguel Reyes', sector: 'Reparto Universitario', rating: 5, text: 'Mi lavadora no centrifugaba desde hace semanas. El técnico llegó puntual, identificó el problema y la reparó el mismo día.' },
+  { name: 'Carmen Díaz', sector: 'Los Colegios', rating: 5, text: 'Servicio de primera. El electricista revisó todo el panel y me explicó cada problema que encontró. Precio justo y trabajo garantizado.' },
+  { name: 'José Victorino', sector: 'Gurabo', rating: 5, text: 'Instalaron las cámaras de seguridad en menos de 4 horas. Todo funcionando perfecto y con acceso desde el celular. Recomendado.' },
+  { name: 'Patricia Nuñez', sector: 'La Esmeralda', rating: 5, text: 'Tenía una fuga en la cocina que nadie encontraba. El plomero de SATERI la localizó y la reparó sin dañar los azulejos. Excelente.' },
+  { name: 'Antonio Medina', sector: 'Casilda', rating: 5, text: 'El aire acondicionado llevaba meses haciendo ruido. Lo repararon en una visita, explicaron todo y el precio fue muy razonable.' },
+  { name: 'Yolanda Espinal', sector: 'La Trinitaria', rating: 5, text: 'Servicio de lavandería puntual y de calidad. Recogen y entregan en el día, la ropa llega perfectamente doblada. Lo recomiendo.' },
+  { name: 'Fernando Cruz', sector: 'Quintas de Pontezuela', rating: 5, text: 'Llamé por un cortocircuito a las 8am y el técnico estaba en mi casa antes de las 10am. Problema resuelto el mismo día.' },
 ];
+
+const RELATED_SERVICES = {
+  'Climatización':         { slugPrefix: 'reparacion-de-aire-acondicionado',        label: 'Aire Acondicionado',    icon: 'ac_unit' },
+  'Plomería':              { slugPrefix: 'plomero-a-domicilio-24-horas',             label: 'Plomería',              icon: 'plumbing' },
+  'Electricidad':          { slugPrefix: 'electricista-a-domicilio-24-horas',        label: 'Electricidad',          icon: 'bolt' },
+  'Línea Blanca':          { slugPrefix: 'reparacion-de-lavadora',                   label: 'Línea Blanca',          icon: 'kitchen' },
+  'Lavandería':            { slugPrefix: 'lavanderia-a-domicilio',                   label: 'Lavandería',            icon: 'local_laundry_service' },
+  'Limpieza':              { slugPrefix: 'limpieza-de-tinacos-y-cisternas',          label: 'Limpieza',              icon: 'cleaning_services' },
+  'Seguridad':             { slugPrefix: 'instalacion-de-camaras-de-seguridad-cctv', label: 'Seguridad CCTV',        icon: 'videocam' },
+};
 
 const AC_CATEGORIES = ['Climatización', 'Refrigeración Comercial'];
 
@@ -20,6 +40,15 @@ export default function SEOPageClient({ seoData, faqs = [], enrichmentContent = 
   const serviceName = seoData.h1.split(' en ')[0];
   const location = seoData.h1.split(' en ')[1] || 'Santiago';
   const isAC = AC_CATEGORIES.includes(seoData.serviceCategory);
+
+  const sectorSlug = seoData.slug.match(/^.+-en-(.+)$/)?.[1] ?? '';
+  const locHash = location.split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
+  const displayedTestimonials = [
+    TESTIMONIAL_POOL[locHash % 12],
+    TESTIMONIAL_POOL[(locHash + 4) % 12],
+    TESTIMONIAL_POOL[(locHash + 8) % 12],
+  ];
+  const otherServices = Object.entries(RELATED_SERVICES).filter(([cat]) => cat !== seoData.serviceCategory);
 
   const scrollToForm = () => {
     const isMobile = window.innerWidth <= 768;
@@ -131,6 +160,35 @@ export default function SEOPageClient({ seoData, faqs = [], enrichmentContent = 
       {/* ── WHATSAPP CAPTURE ── */}
       <WhatsAppCapture />
 
+      {/* ── OTHER SERVICES IN THIS SECTOR ── */}
+      {sectorSlug && otherServices.length > 0 && (
+        <section style={{ background: '#f4f7f6', padding: '64px 24px' }}>
+          <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+            <h2 style={{ fontFamily: '"Playfair Display",serif', fontSize: 'clamp(22px,2.5vw,30px)', fontWeight: 700, color: '#122c26', margin: '0 0 8px', textAlign: 'center' }}>
+              Más servicios en {location}
+            </h2>
+            <p style={{ fontFamily: 'Inter', color: '#6b7280', fontSize: 15, textAlign: 'center', margin: '0 0 32px' }}>
+              SATERI cubre todos los servicios del hogar en su sector.
+            </p>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 12 }}>
+              {otherServices.map(([cat, { slugPrefix, label, icon }]) => (
+                <Link key={cat} href={`/servicio/${slugPrefix}-en-${sectorSlug}`} style={{ textDecoration: 'none' }}>
+                  <div style={{
+                    background: '#fff', borderRadius: 16, padding: '20px 16px', textAlign: 'center',
+                    border: '1px solid #e5e7eb', cursor: 'pointer', transition: 'border-color 150ms',
+                    display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8,
+                  }}>
+                    <span className="material-symbols-outlined" style={{ fontSize: 28, color: '#122c26' }}>{icon}</span>
+                    <span style={{ fontFamily: 'Inter', fontSize: 13, fontWeight: 600, color: '#122c26', lineHeight: 1.3 }}>{label}</span>
+                    <span style={{ fontFamily: 'Inter', fontSize: 11, color: '#6b7280' }}>en {location}</span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* ── TESTIMONIALS ── */}
       <section style={{ background: '#fff', padding: '80px 24px' }}>
         <div style={{ maxWidth: 1100, margin: '0 auto' }}>
@@ -146,7 +204,7 @@ export default function SEOPageClient({ seoData, faqs = [], enrichmentContent = 
             </p>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 24 }}>
-            {TESTIMONIALS.map((t, i) => (
+            {displayedTestimonials.map((t, i) => (
               <div key={i} style={{ background: '#f4f7f6', borderRadius: 20, padding: 32, display: 'flex', flexDirection: 'column', gap: 16 }}>
                 <div style={{ display: 'flex', gap: 4 }}>
                   {[1,2,3,4,5].map(s => <span key={s} style={{ color: '#f59e0b', fontSize: 16 }}>★</span>)}

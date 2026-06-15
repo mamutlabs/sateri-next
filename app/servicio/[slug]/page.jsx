@@ -93,7 +93,15 @@ export default async function SEOPage({ params }) {
   if (!seoData) notFound();
 
   const location = seoData.h1.split(' en ')[1] ?? 'Santiago de los Caballeros';
-  const faqs = FAQ_BY_CATEGORY[seoData.serviceCategory] ?? FAQ_BY_CATEGORY['Climatización'];
+  const serviceName = seoData.h1.split(' en ')[0];
+  const baseFaqs = FAQ_BY_CATEGORY[seoData.serviceCategory] ?? FAQ_BY_CATEGORY['Climatización'];
+  const faqs = [
+    ...baseFaqs,
+    {
+      q: `¿Cuánto cuesta ${serviceName.toLowerCase()} en ${location}?`,
+      a: `El costo varía según el diagnóstico específico del equipo o instalación. En SATERI ofrecemos evaluación gratuita antes de iniciar cualquier trabajo en ${location}. Contáctenos para recibir un presupuesto sin compromiso.`,
+    },
+  ];
   const enrichmentContent = getEnrichmentContent(slug, seoData.content || '');
 
   const serviceSchema = {
