@@ -3,6 +3,7 @@ import { getDocument, runQuery } from '@/lib/firestore';
 import { getEnrichmentContent } from '@/lib/content-enrichment';
 import { getOgImage } from '@/lib/og-images';
 import { getAllHubs } from '@/lib/hub-data';
+import { getSantiagoPage, getAllSantiagoSlugs } from '@/lib/santiago-pages';
 import SEOPageClient from '@/components/SEOPageClient';
 
 export const revalidate = 86400;
@@ -48,16 +49,18 @@ const FAQ_BY_CATEGORY = {
 export async function generateStaticParams() {
   try {
     const pages = await runQuery('pages', [{ field: 'status', value: 'published' }]);
-    return pages.map(p => ({ slug: p.id }));
+    const firestoreSlugs = pages.map(p => p.id);
+    const santiagoSlugs = getAllSantiagoSlugs().filter(s => !firestoreSlugs.includes(s));
+    return [...firestoreSlugs, ...santiagoSlugs].map(slug => ({ slug }));
   } catch {
-    return [];
+    return getAllSantiagoSlugs().map(slug => ({ slug }));
   }
 }
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   try {
-    const data = await getDocument('pages', slug);
+    const data = (await getDocument('pages', slug)) || getSantiagoPage(slug);
     if (!data) return {};
     const publishedTime = data._createTime || null;
     const modifiedTime = data._updateTime || null;
@@ -89,7 +92,7 @@ export async function generateMetadata({ params }) {
 
 export default async function SEOPage({ params }) {
   const { slug } = await params;
-  const seoData = await getDocument('pages', slug);
+  const seoData = (await getDocument('pages', slug)) || getSantiagoPage(slug);
   if (!seoData) notFound();
 
   const location = seoData.h1.split(' en ')[1] ?? 'Santiago de los Caballeros';

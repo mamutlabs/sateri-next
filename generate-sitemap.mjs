@@ -1,9 +1,13 @@
 /**
  * generate-sitemap.mjs
  * Genera public/sitemap.xml consultando Firestore via REST API.
+ * Incluye: estáticas + hubs + blog + herramientas + sector pages + Santiago pages.
  * Uso: node generate-sitemap.mjs
  */
 import { writeFileSync } from 'fs';
+import { getAllSantiagoSlugs } from './lib/santiago-pages.js';
+import { getAllHubSlugs } from './lib/hub-data.js';
+import { getAllSlugs as getAllBlogSlugs } from './lib/blog-data.js';
 
 const PROJECT  = 'hacpen-ai-industrial';
 const DATABASE = 'ai-studio-8d8b5450-7cfb-4bdf-953f-a488ca9f3c8e';
@@ -11,10 +15,12 @@ const BASE_URL = 'https://sateri.do';
 const TODAY    = new Date().toISOString().split('T')[0];
 
 const STATIC_PAGES = [
-  { url: '/',           priority: '1.0', changefreq: 'weekly'  },
-  { url: '/contact',    priority: '0.8', changefreq: 'monthly' },
-  { url: '/privacidad', priority: '0.3', changefreq: 'yearly'  },
-  { url: '/terminos',   priority: '0.3', changefreq: 'yearly'  },
+  { url: '/',                              priority: '1.0', changefreq: 'weekly'  },
+  { url: '/contact',                       priority: '0.8', changefreq: 'monthly' },
+  { url: '/herramientas/calculadora-btu',  priority: '0.7', changefreq: 'monthly' },
+  { url: '/blog',                          priority: '0.8', changefreq: 'weekly'  },
+  { url: '/privacidad',                    priority: '0.3', changefreq: 'yearly'  },
+  { url: '/terminos',                      priority: '0.3', changefreq: 'yearly'  },
 ];
 
 async function getPublishedPages() {
@@ -49,34 +55,56 @@ async function getPublishedPages() {
     }));
 }
 
+function urlEntry(loc, lastmod, changefreq, priority) {
+  return `
+  <url>
+    <loc>${loc}</loc>
+    <lastmod>${lastmod}</lastmod>
+    <changefreq>${changefreq}</changefreq>
+    <priority>${priority}</priority>
+  </url>`;
+}
+
 async function generate() {
   console.log('Obteniendo páginas de Firestore...');
-  const pages = await getPublishedPages();
-  console.log(`${pages.length} páginas encontradas.`);
+  const firestorePages = await getPublishedPages();
+  console.log(`${firestorePages.length} páginas de sector encontradas.`);
 
-  const staticEntries = STATIC_PAGES.map(p => `
-  <url>
-    <loc>${BASE_URL}${p.url}</loc>
-    <lastmod>${TODAY}</lastmod>
-    <changefreq>${p.changefreq}</changefreq>
-    <priority>${p.priority}</priority>
-  </url>`);
+  const staticEntries = STATIC_PAGES.map(p =>
+    urlEntry(`${BASE_URL}${p.url}`, TODAY, p.changefreq, p.priority)
+  );
 
-  const dynamicEntries = pages.map(({ slug, updateTime }) => `
-  <url>
-    <loc>${BASE_URL}/servicio/${slug}</loc>
-    <lastmod>${updateTime}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>`);
+  const hubEntries = getAllHubSlugs().map(slug =>
+    urlEntry(`${BASE_URL}/servicios/${slug}`, TODAY, 'weekly', '0.9')
+  );
+
+  const blogEntries = getAllBlogSlugs().map(slug =>
+    urlEntry(`${BASE_URL}/blog/${slug}`, TODAY, 'monthly', '0.7')
+  );
+
+  const sectorEntries = firestorePages.map(({ slug, updateTime }) =>
+    urlEntry(`${BASE_URL}/servicio/${slug}`, updateTime, 'monthly', '0.7')
+  );
+
+  const santiagoEntries = getAllSantiagoSlugs().map(slug =>
+    urlEntry(`${BASE_URL}/servicio/${slug}`, TODAY, 'weekly', '0.8')
+  );
+
+  const all = [...staticEntries, ...hubEntries, ...blogEntries, ...santiagoEntries, ...sectorEntries];
 
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${[...staticEntries, ...dynamicEntries].join('')}
+${all.join('')}
 </urlset>`;
 
   writeFileSync('./public/sitemap.xml', sitemap);
-  console.log(`✓ public/sitemap.xml generado con ${pages.length + STATIC_PAGES.length} URLs.`);
+  console.log(`✓ public/sitemap.xml generado:`);
+  console.log(`  - ${STATIC_PAGES.length} estáticas`);
+  console.log(`  - ${hubEntries.length} hubs`);
+  console.log(`  - ${blogEntries.length} blog`);
+  console.log(`  - ${santiagoEntries.length} servicios Santiago (nuevos)`);
+  console.log(`  - ${sectorEntries.length} servicios por sector`);
+  console.log(`  TOTAL: ${all.length} URLs`);
 }
 
 generate().catch(err => {
