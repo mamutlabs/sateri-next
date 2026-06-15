@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "mamut-os": {
+      "type": "stdio",
+      "command": "python3",
+      "args": [
+        "/Users/wilsongil/Documents/Claude/Projects/Mamut OS/mamut_mcp_server.py",
+        "sateri"
+      ]
+    }
+  }
+}
