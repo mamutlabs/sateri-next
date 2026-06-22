@@ -10,6 +10,7 @@ const ContactForm = ({ initialService }) => {
     nombre: '',
     apellido: '',
     email: '',
+    telefono: '',
     servicio: initialService || 'Limpieza de muebles',
     sector: '',
     descripcion: ''
@@ -35,6 +36,7 @@ const ContactForm = ({ initialService }) => {
     data.append('entry.1831887334', formData.nombre);
     data.append('entry.1781954484', formData.apellido);
     data.append('entry.1017502908', formData.email);
+    data.append('entry.1669763201', formData.telefono);
     data.append('entry.1950213986', formData.servicio);
     data.append('entry.999810724', formData.sector);
     data.append('entry.367902285', formData.descripcion);
@@ -91,9 +93,25 @@ const ContactForm = ({ initialService }) => {
         </div>
       </div>
       
-      <div style={{ marginBottom: 18 }}>
-        <label style={labelStyle}>Correo Electrónico</label>
-        <input required name="email" value={formData.email} onChange={handleChange} type="email" style={inputStyle} placeholder="juan.perez@ejemplo.com" />
+      <div style={{ display: 'flex', gap: 16, marginBottom: 18 }}>
+        <div style={{ flex: 1 }}>
+          <label style={labelStyle}>Teléfono / WhatsApp</label>
+          <input
+            required
+            name="telefono"
+            value={formData.telefono}
+            onChange={handleChange}
+            type="tel"
+            inputMode="tel"
+            pattern="[0-9+\-\s()]{7,}"
+            style={inputStyle}
+            placeholder="809-555-1234"
+          />
+        </div>
+        <div style={{ flex: 1 }}>
+          <label style={labelStyle}>Correo Electrónico</label>
+          <input required name="email" value={formData.email} onChange={handleChange} type="email" style={inputStyle} placeholder="juan@ejemplo.com" />
+        </div>
       </div>
 
       <div style={{ display: 'flex', gap: 16, marginBottom: 18 }}>
