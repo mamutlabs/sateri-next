@@ -91,6 +91,10 @@ export default async function BlogArticle({ params }) {
     },
     articleSection: article.category,
     wordCount: article.sections.reduce((sum, s) => sum + s.paragraphs.join(' ').split(' ').length, 0),
+    speakable: {
+      '@type': 'SpeakableSpecification',
+      cssSelector: ['h1', 'h2', 'article p'],
+    },
   };
 
   const breadcrumbSchema = {

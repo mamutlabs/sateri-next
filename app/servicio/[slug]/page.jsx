@@ -129,6 +129,16 @@ export default async function SEOPage({ params }) {
     url: `https://sateri.do/servicio/${slug}`,
   };
 
+  const speakableSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    url: `https://sateri.do/servicio/${slug}`,
+    speakable: {
+      '@type': 'SpeakableSpecification',
+      cssSelector: ['h1', 'h2', 'section p'],
+    },
+  };
+
   const hubMatch = getAllHubs().find(h => h.category === seoData.serviceCategory);
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
@@ -155,6 +165,7 @@ export default async function SEOPage({ params }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(speakableSchema) }} />
       <SEOPageClient seoData={seoData} faqs={faqs} enrichmentContent={enrichmentContent} />
     </>
   );
