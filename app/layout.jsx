@@ -2,6 +2,7 @@ import { Inter } from 'next/font/google';
 import Script from 'next/script';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import WhatsAppFlotante from '@/components/WhatsAppFlotante';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
@@ -135,6 +136,7 @@ export default function RootLayout({ children }) {
         <Header />
         <main>{children}</main>
         <Footer />
+        <WhatsAppFlotante />
         {/* Google Analytics */}
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-GK76E3WY3V"
