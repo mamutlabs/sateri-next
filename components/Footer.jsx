@@ -28,7 +28,7 @@ const SateriFooter = () => (
           color: 'rgba(255,255,255,.4)'
         }}>© 2026 SATERI. All rights reserved.</span>
       </div>
-      <div style={{ display: 'flex', gap: 32 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px 24px' }}>
         {LINKS.map(({ label, to }) => (
           <Link
             key={to}

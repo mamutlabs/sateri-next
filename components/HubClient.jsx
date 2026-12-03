@@ -66,7 +66,7 @@ export default function HubClient({ hubData, sectorPages }) {
               Todo lo que necesita en un solo lugar, con garantía y técnicos certificados.
             </p>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 24 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))', gap: 24 }}>
             {hubData.services.map((s, i) => (
               <div key={i} style={{ background: '#f4f7f6', borderRadius: 20, padding: 28, border: '1px solid #e5e7eb' }}>
                 <div style={{ width: 48, height: 48, borderRadius: 12, background: '#122c26', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>

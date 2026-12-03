@@ -196,7 +196,7 @@ export default async function BlogArticle({ params }) {
               <span style={{ fontFamily: 'Inter', fontSize: 14, color: '#414846' }}>
                 ¿Busca un técnico de {article.category.toLowerCase()} en Santiago?
               </span>
-              <Link href={hub.slug} style={{ fontFamily: 'Inter', fontSize: 14, fontWeight: 700, color: '#122c26', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}>
+              <Link href={hub.slug} style={{ fontFamily: 'Inter', fontSize: 14, fontWeight: 700, color: '#122c26', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 6 }}>
                 {hub.label} <span className="material-symbols-outlined" style={{ fontSize: 16 }}>arrow_forward</span>
               </Link>
             </div>
@@ -211,7 +211,7 @@ export default async function BlogArticle({ params }) {
             <h2 style={{ fontFamily: '"Playfair Display",serif', fontSize: 'clamp(24px,3vw,36px)', fontWeight: 700, color: '#122c26', textAlign: 'center', margin: '0 0 40px' }}>
               Otros artículos que le pueden interesar
             </h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 24 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))', gap: 24 }}>
               {related.map((r) => (
                 <Link key={r.slug} href={`/blog/${r.slug}`} style={{ textDecoration: 'none', color: 'inherit' }}>
                   <div style={{ background: '#fff', borderRadius: 16, overflow: 'hidden', border: '1px solid #e5e7eb' }}>

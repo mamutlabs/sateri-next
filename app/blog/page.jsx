@@ -75,7 +75,7 @@ export default function BlogIndex() {
       {/* Articles Grid */}
       <section style={{ background: '#f4f7f6', padding: '80px 24px' }}>
         <div style={{ maxWidth: 1100, margin: '0 auto' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 32 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(320px, 100%), 1fr))', gap: 32 }}>
             {articles.map((article) => (
               <Link
                 key={article.slug}
