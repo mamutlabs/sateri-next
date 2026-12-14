@@ -6,6 +6,7 @@
  */
 import { writeFileSync } from 'fs';
 import { getAllSantiagoSlugs } from './lib/santiago-pages.js';
+import { getAllServiciosNuevosSlugs } from './lib/servicios-nuevos.js';
 import { getAllHubSlugs } from './lib/hub-data.js';
 import { getAllSlugs as getAllBlogSlugs } from './lib/blog-data.js';
 
@@ -82,15 +83,27 @@ async function generate() {
     urlEntry(`${BASE_URL}/blog/${slug}`, TODAY, 'monthly', '0.7')
   );
 
-  const sectorEntries = firestorePages.map(({ slug, updateTime }) =>
-    urlEntry(`${BASE_URL}/servicio/${slug}`, updateTime, 'monthly', '0.7')
-  );
+  // Cada URL una sola vez: servicios nuevos > Santiago > Firestore
+  // (pulido-de-pisos-en-santiago está en más de una fuente).
+  const nuevosSlugs = getAllServiciosNuevosSlugs();
+  const santiagoSlugs = getAllSantiagoSlugs().filter(s => !nuevosSlugs.includes(s));
+  const yaIncluidos = new Set([...nuevosSlugs, ...santiagoSlugs]);
 
-  const santiagoEntries = getAllSantiagoSlugs().map(slug =>
+  const nuevosEntries = nuevosSlugs.map(slug =>
     urlEntry(`${BASE_URL}/servicio/${slug}`, TODAY, 'weekly', '0.8')
   );
 
-  const all = [...staticEntries, ...hubEntries, ...blogEntries, ...santiagoEntries, ...sectorEntries];
+  const sectorEntries = firestorePages
+    .filter(({ slug }) => !yaIncluidos.has(slug))
+    .map(({ slug, updateTime }) =>
+      urlEntry(`${BASE_URL}/servicio/${slug}`, updateTime, 'monthly', '0.7')
+    );
+
+  const santiagoEntries = santiagoSlugs.map(slug =>
+    urlEntry(`${BASE_URL}/servicio/${slug}`, TODAY, 'weekly', '0.8')
+  );
+
+  const all = [...staticEntries, ...hubEntries, ...blogEntries, ...nuevosEntries, ...santiagoEntries, ...sectorEntries];
 
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -102,7 +115,8 @@ ${all.join('')}
   console.log(`  - ${STATIC_PAGES.length} estáticas`);
   console.log(`  - ${hubEntries.length} hubs`);
   console.log(`  - ${blogEntries.length} blog`);
-  console.log(`  - ${santiagoEntries.length} servicios Santiago (nuevos)`);
+  console.log(`  - ${nuevosEntries.length} servicios nuevos`);
+  console.log(`  - ${santiagoEntries.length} servicios Santiago`);
   console.log(`  - ${sectorEntries.length} servicios por sector`);
   console.log(`  TOTAL: ${all.length} URLs`);
 }

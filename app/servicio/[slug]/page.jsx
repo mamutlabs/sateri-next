@@ -4,6 +4,7 @@ import { getEnrichmentContent } from '@/lib/content-enrichment';
 import { getOgImage } from '@/lib/og-images';
 import { getAllHubs } from '@/lib/hub-data';
 import { getSantiagoPage, getAllSantiagoSlugs } from '@/lib/santiago-pages';
+import { getServicioNuevo, getAllServiciosNuevosSlugs } from '@/lib/servicios-nuevos';
 import SEOPageClient from '@/components/SEOPageClient';
 
 export const revalidate = 86400;
@@ -46,25 +47,40 @@ const FAQ_BY_CATEGORY = {
   ],
 };
 
+/**
+ * Orden de búsqueda de una página (un solo camino para metadata y contenido):
+ * 1. Servicios nuevos (lib/servicios-nuevos.js): tienen prioridad, también
+ *    sobre una página vieja con la misma URL (pulido-de-pisos-en-santiago).
+ * 2. Firestore.
+ * 3. Páginas de Santiago (lib/santiago-pages.js).
+ */
+async function getPageData(slug) {
+  return getServicioNuevo(slug) || (await getDocument('pages', slug)) || getSantiagoPage(slug);
+}
+
 export async function generateStaticParams() {
+  let firestoreSlugs = [];
   try {
     const pages = await runQuery('pages', [{ field: 'status', value: 'published' }]);
-    const firestoreSlugs = pages.map(p => p.id);
-    const santiagoSlugs = getAllSantiagoSlugs().filter(s => !firestoreSlugs.includes(s));
-    return [...firestoreSlugs, ...santiagoSlugs].map(slug => ({ slug }));
+    firestoreSlugs = pages.map(p => p.id);
   } catch {
-    return getAllSantiagoSlugs().map(slug => ({ slug }));
+    firestoreSlugs = [];
   }
+  // Set: cada slug una sola vez aunque esté en varias fuentes.
+  const slugs = new Set([...getAllServiciosNuevosSlugs(), ...firestoreSlugs, ...getAllSantiagoSlugs()]);
+  return [...slugs].map(slug => ({ slug }));
 }
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   try {
-    const data = (await getDocument('pages', slug)) || getSantiagoPage(slug);
+    const data = await getPageData(slug);
     if (!data) return {};
     const publishedTime = data._createTime || null;
     const modifiedTime = data._updateTime || null;
-    const ogImage = getOgImage(slug, data.imageUrl || '/assets/icon-512.png');
+    const ogImage = data.neutral
+      ? `https://sateri.do${data.imageUrl}`
+      : getOgImage(slug, data.imageUrl || '/assets/icon-512.png');
 
     return {
       title: { absolute: data.metaTitle },
@@ -79,9 +95,9 @@ export async function generateMetadata({ params }) {
         ...(modifiedTime && { modifiedTime }),
         images: [{
           url: ogImage,
-          width: 1200,
-          height: 630,
-          alt: data.h1,
+          width: data.neutral ? 1600 : 1200,
+          height: data.neutral ? 900 : 630,
+          alt: data.imageAlt || data.h1,
         }],
       },
     };
@@ -92,20 +108,28 @@ export async function generateMetadata({ params }) {
 
 export default async function SEOPage({ params }) {
   const { slug } = await params;
-  const seoData = (await getDocument('pages', slug)) || getSantiagoPage(slug);
+  const seoData = await getPageData(slug);
   if (!seoData) notFound();
 
-  const location = seoData.h1.split(' en ')[1] ?? 'Santiago de los Caballeros';
-  const serviceName = seoData.h1.split(' en ')[0];
-  const baseFaqs = FAQ_BY_CATEGORY[seoData.serviceCategory] ?? FAQ_BY_CATEGORY['Climatización'];
+  const location = seoData.neutral ? 'Santiago de los Caballeros' : (seoData.h1.split(' en ')[1] ?? 'Santiago de los Caballeros');
+  const serviceName = seoData.neutral ? seoData.nombre : seoData.h1.split(' en ')[0];
+  const baseFaqs = seoData.neutral
+    ? seoData.faqs
+    : (FAQ_BY_CATEGORY[seoData.serviceCategory] ?? FAQ_BY_CATEGORY['Climatización']);
   const faqs = [
     ...baseFaqs,
-    {
-      q: `¿Cuánto cuesta ${serviceName.toLowerCase()} en ${location}?`,
-      a: `El costo varía según el diagnóstico específico del equipo o instalación. En SATERI ofrecemos evaluación gratuita antes de iniciar cualquier trabajo en ${location}. Contáctenos para recibir un presupuesto sin compromiso.`,
-    },
+    seoData.neutral
+      ? {
+          q: `¿Cuánto cuesta ${serviceName.toLowerCase()} en Santiago?`,
+          a: 'Depende de lo que necesite y del lugar. La evaluación es gratis: vamos, revisamos y le enviamos la cotización antes de empezar.',
+        }
+      : {
+          q: `¿Cuánto cuesta ${serviceName.toLowerCase()} en ${location}?`,
+          a: `El costo varía según el diagnóstico específico del equipo o instalación. En SATERI ofrecemos evaluación gratuita antes de iniciar cualquier trabajo en ${location}. Contáctenos para recibir un presupuesto sin compromiso.`,
+        },
   ];
-  const enrichmentContent = getEnrichmentContent(slug, seoData.content || '');
+  // Los servicios nuevos traen su propio texto; no se mezclan con las plantillas viejas.
+  const enrichmentContent = seoData.neutral ? [] : getEnrichmentContent(slug, seoData.content || '');
 
   const serviceSchema = {
     '@context': 'https://schema.org',
@@ -126,6 +150,7 @@ export default async function SEOPage({ params }) {
     },
     areaServed: { '@type': 'City', name: location },
     serviceType: seoData.serviceCategory,
+    ...(seoData.neutral && { image: `https://sateri.do${seoData.imageUrl}` }),
     url: `https://sateri.do/servicio/${slug}`,
   };
 
@@ -139,13 +164,15 @@ export default async function SEOPage({ params }) {
     },
   };
 
-  const hubMatch = getAllHubs().find(h => h.category === seoData.serviceCategory);
+  const hubMatch = seoData.hubSlug
+    ? getAllHubs().find(h => h.slug === seoData.hubSlug)
+    : getAllHubs().find(h => h.category === seoData.serviceCategory);
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'SATERI', item: 'https://sateri.do' },
-      ...(hubMatch ? [{ '@type': 'ListItem', position: 2, name: seoData.serviceCategory, item: `https://sateri.do/servicios/${hubMatch.slug}` }] : []),
+      ...(hubMatch ? [{ '@type': 'ListItem', position: 2, name: hubMatch.category, item: `https://sateri.do/servicios/${hubMatch.slug}` }] : []),
       { '@type': 'ListItem', position: hubMatch ? 3 : 2, name: seoData.h1, item: `https://sateri.do/servicio/${slug}` },
     ],
   };

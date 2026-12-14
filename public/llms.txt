@@ -1,6 +1,6 @@
 # SATERI
 
-> Servicios técnicos del hogar en Santiago de los Caballeros, República Dominicana. Climatización, plomería, electricidad, línea blanca, lavandería, limpieza y seguridad.
+> Servicios técnicos del hogar en Santiago de los Caballeros, República Dominicana. Climatización, plomería, electricidad, línea blanca, lavandería, limpieza, seguridad, calentadores y bombas de calor, jacuzzis, carpintería en melamina, pisos y paredes.
 
 SATERI conecta hogares y negocios en Santiago de los Caballeros con técnicos certificados y auditados. Cada técnico pasa por verificación de antecedentes, validación de experiencia y entrenamiento en protocolos de servicio antes de ser asignado. Todo trabajo incluye garantía por escrito.
 
@@ -21,6 +21,13 @@ SATERI conecta hogares y negocios en Santiago de los Caballeros con técnicos ce
 - **Limpieza profesional**: limpieza profunda de cocinas, limpieza de muebles y sofás con extracción, pulido de pisos de mármol y granito.
 - **Seguridad**: instalación de cámaras CCTV con acceso remoto, intercoms residenciales y sistemas de alarma.
 - **Refrigeración comercial**: reparación de cuartos fríos y congeladores comerciales.
+- **Calentadores de agua**: venta e instalación de calentadores eléctricos, de gas e instantáneos.
+- **Bombas de calor**: venta, instalación y mantenimiento de bombas de calor para piscinas y jacuzzis.
+- **Jacuzzis**: instalación de jacuzzis interiores y exteriores (agua, desagüe y electricidad). SATERI no vende jacuzzis.
+- **Carpintería en melamina**: closets a la medida, walk-in closets, cocinas modulares, muebles, topes y cambio de puertas de cocina.
+- **Limpieza de casas y apartamentos**: limpieza general, profunda, de mudanza, después de remodelación y de alquileres a corto plazo; planes semanales o quincenales.
+- **Pisos y paredes**: instalación de pisos de porcelanato, cerámica, vinil, SPC y laminado (SATERI no vende el piso); pulido y cristalizado de mármol, granito y terrazo; venta e instalación de paneles decorativos de pared con tiras LED opcionales.
+- **Evaluación gratis** en todos los servicios.
 
 ## Cobertura por sector
 
@@ -36,6 +43,9 @@ SATERI atiende todos los sectores de Santiago de los Caballeros: Los Jardines, C
 - [Cámaras de seguridad en Santiago](https://sateri.do/servicios/camaras-de-seguridad-en-santiago)
 - [Lavandería a domicilio en Santiago](https://sateri.do/servicios/lavanderia-a-domicilio-en-santiago)
 - [Refrigeración comercial en Santiago](https://sateri.do/servicios/refrigeracion-comercial-en-santiago)
+- [Carpintería en melamina en Santiago](https://sateri.do/servicios/carpinteria-en-melamina-en-santiago)
+- [Pisos y paredes en Santiago](https://sateri.do/servicios/pisos-y-paredes-en-santiago)
+- [Jacuzzis, calentadores y bombas de calor en Santiago](https://sateri.do/servicios/jacuzzis-calentadores-y-bombas-de-calor-en-santiago)
 
 ## Preguntas frecuentes
 

@@ -7,6 +7,7 @@ import SectorsMap from './SectorsMap';
 import HowItWorks from './HowItWorks';
 import CtaBand from './CtaBand';
 import WhatsAppCapture from './WhatsAppCapture';
+import NuevosServicios from './NuevosServicios';
 
 /* Map service categories to hub page slugs */
 const CATEGORY_HUB = {
@@ -18,6 +19,9 @@ const CATEGORY_HUB = {
   'Seguridad': '/servicios/camaras-de-seguridad-en-santiago',
   'Lavandería': '/servicios/lavanderia-a-domicilio-en-santiago',
   'Refrigeración Comercial': '/servicios/refrigeracion-comercial-en-santiago',
+  'Carpintería en melamina': '/servicios/carpinteria-en-melamina-en-santiago',
+  'Pisos y paredes': '/servicios/pisos-y-paredes-en-santiago',
+  'Jacuzzis, calentadores y bombas de calor': '/servicios/jacuzzis-calentadores-y-bombas-de-calor-en-santiago',
 };
 
 export default function HomeClient({ pages }) {
@@ -37,6 +41,7 @@ export default function HomeClient({ pages }) {
           router.push(hub || '/contact');
         }}
       />
+      <NuevosServicios />
       <SectorsMap />
       <HowItWorks />
       <WhatsAppCapture />

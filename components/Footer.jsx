@@ -3,6 +3,9 @@ import React from 'react';
 import Link from 'next/link';
 
 const LINKS = [
+  { label: 'Carpintería en melamina', to: '/servicios/carpinteria-en-melamina-en-santiago' },
+  { label: 'Pisos y paredes', to: '/servicios/pisos-y-paredes-en-santiago' },
+  { label: 'Jacuzzis y calentadores', to: '/servicios/jacuzzis-calentadores-y-bombas-de-calor-en-santiago' },
   { label: 'Blog',       to: '/blog'       },
   { label: 'Calculadora BTU', to: '/herramientas/calculadora-btu' },
   { label: 'Privacidad', to: '/privacidad' },

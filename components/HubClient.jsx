@@ -6,6 +6,11 @@ import ContactForm from './ContactForm';
 
 export default function HubClient({ hubData, sectorPages }) {
   const router = useRouter();
+  // `neutral`: grupos de servicios nuevos; sin promesas no confirmadas.
+  const neutral = Boolean(hubData.neutral);
+  const formProps = neutral
+    ? { initialService: hubData.formService, initialDescription: `Servicio: ${hubData.category}. `, subtitle: 'Le contactamos para coordinar la evaluación gratis.' }
+    : { initialService: hubData.category };
 
   const scrollToForm = () => {
     const isMobile = window.innerWidth <= 768;
@@ -41,7 +46,7 @@ export default function HubClient({ hubData, sectorPages }) {
             </button>
           </div>
           <div id="hub-form-desktop" className="seo-hero-form">
-            <ContactForm initialService={hubData.category} />
+            <ContactForm {...formProps} />
           </div>
         </div>
       </section>
@@ -51,7 +56,7 @@ export default function HubClient({ hubData, sectorPages }) {
         <h2 style={{ fontFamily: '"Playfair Display",serif', fontSize: 28, fontWeight: 700, color: '#122c26', marginBottom: 24, textAlign: 'center' }}>
           Solicite su servicio ahora
         </h2>
-        <ContactForm initialService={hubData.category} />
+        <ContactForm {...formProps} />
       </div>
 
       {/* ── SERVICES GRID ── */}
@@ -63,12 +68,13 @@ export default function HubClient({ hubData, sectorPages }) {
               Nuestros servicios de {hubData.category.toLowerCase()}
             </h2>
             <p style={{ fontFamily: 'Inter', color: '#6b7280', fontSize: 16 }}>
-              Todo lo que necesita en un solo lugar, con garantía y técnicos certificados.
+              {neutral ? 'Evaluación gratis en su casa, en toda Santiago de los Caballeros.' : 'Todo lo que necesita en un solo lugar, con garantía y técnicos certificados.'}
             </p>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))', gap: 24 }}>
-            {hubData.services.map((s, i) => (
-              <div key={i} style={{ background: '#f4f7f6', borderRadius: 20, padding: 28, border: '1px solid #e5e7eb' }}>
+            {hubData.services.map((s, i) => {
+              const card = (
+              <div style={{ background: '#f4f7f6', borderRadius: 20, padding: 28, border: '1px solid #e5e7eb', height: '100%' }}>
                 <div style={{ width: 48, height: 48, borderRadius: 12, background: '#122c26', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
                   <span className="material-symbols-outlined" style={{ color: '#96f996', fontSize: 24 }}>{s.icon}</span>
                 </div>
@@ -78,8 +84,17 @@ export default function HubClient({ hubData, sectorPages }) {
                 <p style={{ fontFamily: 'Inter', fontSize: 14, color: '#6b7280', lineHeight: 1.6, margin: 0 }}>
                   {s.desc}
                 </p>
+                {s.href && (
+                  <span style={{ display: 'inline-block', marginTop: 14, fontFamily: 'Inter', fontSize: 14, fontWeight: 700, color: '#122c26' }}>
+                    Ver servicio →
+                  </span>
+                )}
               </div>
-            ))}
+              );
+              return s.href
+                ? <Link key={i} href={s.href} style={{ textDecoration: 'none', display: 'block' }}>{card}</Link>
+                : <React.Fragment key={i}>{card}</React.Fragment>;
+            })}
           </div>
         </div>
       </section>
@@ -169,7 +184,7 @@ export default function HubClient({ hubData, sectorPages }) {
             ¿Necesita {hubData.category.toLowerCase()} en Santiago?
           </h2>
           <p style={{ fontFamily: 'Inter', color: '#a9cfc2', fontSize: 18, margin: '0 0 40px', lineHeight: 1.6 }}>
-            Un técnico certificado disponible hoy. Le contactamos en menos de 30 minutos durante horario laboral.
+            {neutral ? 'Escríbanos y coordinamos la evaluación gratis en su casa.' : 'Un técnico certificado disponible hoy. Le contactamos en menos de 30 minutos durante horario laboral.'}
           </p>
           <div style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap' }}>
             <button onClick={scrollToForm} style={{ background: '#96f996', color: '#122c26', fontFamily: 'Inter', fontWeight: 700, fontSize: 16, padding: '18px 40px', borderRadius: 9999, border: 0, cursor: 'pointer', boxShadow: '0 4px 24px rgba(150,249,150,.3)' }}>

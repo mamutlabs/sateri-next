@@ -3,7 +3,7 @@ import React from 'react';
 import { useRouter } from 'next/navigation';
 
 
-const ContactForm = ({ initialService }) => {
+const ContactForm = ({ initialService, initialDescription = '', subtitle }) => {
   const router = useRouter();
   const [loading, setLoading] = React.useState(false);
   const [formData, setFormData] = React.useState({
@@ -13,7 +13,7 @@ const ContactForm = ({ initialService }) => {
     telefono: '',
     servicio: initialService || 'Limpieza de muebles',
     sector: '',
-    descripcion: ''
+    descripcion: initialDescription
   });
 
   const handleChange = (e) => {
@@ -21,7 +21,7 @@ const ContactForm = ({ initialService }) => {
   };
 
   const esLavanderia = formData.servicio === 'Lavandería';
-  const subtitulo = esLavanderia
+  const subtitulo = subtitle ? subtitle : esLavanderia
     ? 'Le enviamos un mensajero a recoger sus prendas y las devolvemos limpias y planchadas. Le contactamos en menos de 30 minutos durante horario laboral.'
     : 'Le asignamos un técnico certificado y le contactamos en menos de 30 minutos durante horario laboral.';
 

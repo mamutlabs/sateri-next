@@ -20,10 +20,23 @@ const RELATED_SERVICES = {
 
 const AC_CATEGORIES = ['Climatización', 'Refrigeración Comercial'];
 
+// Formulario para servicios nuevos: el campo "servicio" del Google Form solo
+// conoce las opciones del menú, así que se envía "Servicio General" y el
+// nombre del servicio va escrito en la descripción.
+const NEUTRAL_FORM_SUBTITLE = 'Le contactamos para coordinar la evaluación gratis.';
+
+const waLink = (text) => `https://wa.me/18492204375?text=${encodeURIComponent(text)}`;
+
 export default function SEOPageClient({ seoData, faqs = [], enrichmentContent = [] }) {
   const router = useRouter();
-  const serviceName = seoData.h1.split(' en ')[0];
-  const location = seoData.h1.split(' en ')[1] || 'Santiago';
+  // `neutral`: páginas de lib/servicios-nuevos.js. No muestran bloques con
+  // promesas que no están confirmadas para esos servicios.
+  const neutral = Boolean(seoData.neutral);
+  const serviceName = neutral ? seoData.nombre : seoData.h1.split(' en ')[0];
+  const location = neutral ? 'Santiago de los Caballeros' : (seoData.h1.split(' en ')[1] || 'Santiago');
+  const formProps = neutral
+    ? { initialService: 'Servicio General', initialDescription: `Servicio: ${serviceName}. `, subtitle: NEUTRAL_FORM_SUBTITLE }
+    : { initialService: serviceName };
   const isAC = AC_CATEGORIES.includes(seoData.serviceCategory);
 
   const sectorSlug = seoData.slug.match(/^.+-en-(.+)$/)?.[1] ?? '';
@@ -40,7 +53,7 @@ export default function SEOPageClient({ seoData, faqs = [], enrichmentContent = 
       {/* ── HERO ── */}
       <section style={{ position: 'relative', minHeight: '82vh', display: 'flex', alignItems: 'center', background: '#1a3c34', paddingTop: 80, overflow: 'hidden' }}>
         <div style={{ position: 'absolute', inset: 0, zIndex: 0 }}>
-          <img src={seoData.imageUrl} alt={seoData.h1} decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: .2, mixBlendMode: 'overlay' }} />
+          <img src={seoData.imageUrl} alt={neutral ? '' : seoData.h1} decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: .2, mixBlendMode: 'overlay' }} />
           <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to right, #122c26, rgba(18,44,38,.95), rgba(18,44,38,.6))' }} />
         </div>
         <div className="seo-hero-grid" style={{ position: 'relative', zIndex: 10, width: '100%', maxWidth: 1280, margin: '0 auto', padding: '48px 24px' }}>
@@ -50,7 +63,7 @@ export default function SEOPageClient({ seoData, faqs = [], enrichmentContent = 
             </button>
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,.1)', border: '1px solid rgba(255,255,255,.2)', borderRadius: 9999, padding: '8px 16px', backdropFilter: 'blur(12px)', marginBottom: 32 }}>
               <span className="material-symbols-outlined" style={{ color: '#96f996', fontSize: 14 }}>verified</span>
-              <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '.18em', textTransform: 'uppercase', color: '#fff' }}>{seoData.serviceCategory} Premium</span>
+              <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '.18em', textTransform: 'uppercase', color: '#fff' }}>{neutral ? seoData.serviceCategory : `${seoData.serviceCategory} Premium`}</span>
             </div>
             <h1 style={{ fontFamily: '"Playfair Display",serif', fontSize: 'clamp(36px,5vw,68px)', fontWeight: 700, color: '#fff', lineHeight: 1.05, letterSpacing: '-.02em', margin: '0 0 24px' }}>
               {seoData.h1}.
@@ -77,7 +90,7 @@ export default function SEOPageClient({ seoData, faqs = [], enrichmentContent = 
             </button>
           </div>
           <div id="seo-form-desktop" className="seo-hero-form">
-            <ContactForm initialService={serviceName} />
+            <ContactForm {...formProps} />
           </div>
         </div>
       </section>
@@ -87,8 +100,59 @@ export default function SEOPageClient({ seoData, faqs = [], enrichmentContent = 
         <h2 style={{ fontFamily: '"Playfair Display",serif', fontSize: 28, fontWeight: 700, color: '#122c26', marginBottom: 24, textAlign: 'center' }}>
           Solicite su servicio ahora
         </h2>
-        <ContactForm initialService={serviceName} />
+        <ContactForm {...formProps} />
       </div>
+
+      {/* ── QUÉ INCLUYE (servicios nuevos) ── */}
+      {neutral && (
+        <section style={{ background: '#fff', padding: '80px 24px' }}>
+          <div className="nuevo-incluye-grid" style={{ maxWidth: 1100, margin: '0 auto', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 48, alignItems: 'center' }}>
+            <img
+              src={seoData.imageUrl}
+              alt={seoData.imageAlt}
+              width={1600}
+              height={900}
+              loading="lazy"
+              decoding="async"
+              style={{ width: '100%', height: 'auto', borderRadius: 24, display: 'block' }}
+            />
+            <div>
+              <h2 style={{ fontFamily: '"Playfair Display",serif', fontSize: 'clamp(26px,3vw,38px)', fontWeight: 700, color: '#122c26', margin: '0 0 24px' }}>
+                Qué incluye
+              </h2>
+              <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>
+                {seoData.incluye.map((item, i) => (
+                  <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+                    <span className="material-symbols-outlined" aria-hidden="true" style={{ color: '#16a34a', fontSize: 20, flexShrink: 0, marginTop: 2 }}>check_circle</span>
+                    <span style={{ fontFamily: 'Inter', fontSize: 16, color: '#414846', lineHeight: 1.55 }}>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ── CÓMO TRABAJAMOS (servicios nuevos) ── */}
+      {neutral && (
+        <section style={{ background: '#122c26', padding: '72px 24px' }}>
+          <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+            <h2 style={{ fontFamily: '"Playfair Display",serif', fontSize: 'clamp(26px,3vw,38px)', fontWeight: 700, color: '#fff', margin: '0 0 40px', textAlign: 'center' }}>
+              Cómo trabajamos
+            </h2>
+            <ol style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px, 100%), 1fr))', gap: 20 }}>
+              {seoData.pasos.map((paso, i) => (
+                <li key={i} style={{ background: 'rgba(255,255,255,.06)', border: '1px solid rgba(255,255,255,.12)', borderRadius: 20, padding: 24 }}>
+                  <span className="material-symbols-outlined" aria-hidden="true" style={{ color: '#96f996', fontSize: 28 }}>{paso.icon}</span>
+                  <div style={{ fontFamily: 'Inter', fontSize: 12, letterSpacing: '.18em', textTransform: 'uppercase', color: '#a9cfc2', margin: '12px 0 6px' }}>Paso {i + 1}</div>
+                  <h3 style={{ fontFamily: '"Playfair Display",serif', fontSize: 20, fontWeight: 700, color: '#fff', margin: '0 0 8px' }}>{paso.title}</h3>
+                  <p style={{ fontFamily: 'Inter', fontSize: 14, color: 'rgba(255,255,255,.8)', lineHeight: 1.6, margin: 0 }}>{paso.desc}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
 
       {/* ── SEO CONTENT ── */}
       <SEOContent paragraphs={[
@@ -134,13 +198,34 @@ export default function SEOPageClient({ seoData, faqs = [], enrichmentContent = 
       {isAC && <BTUCalculator compact onRequestService={scrollToForm} />}
 
       {/* ── TRUST SIGNALS (E-E-A-T) ── */}
-      <TrustSignals serviceName={serviceName} />
+      {!neutral && <TrustSignals serviceName={serviceName} />}
 
       {/* ── WHATSAPP CAPTURE ── */}
-      <WhatsAppCapture />
+      {!neutral && <WhatsAppCapture />}
+
+      {/* ── SERVICIOS RELACIONADOS (servicios nuevos) ── */}
+      {neutral && (
+        <section style={{ background: '#f4f7f6', padding: '64px 24px' }}>
+          <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+            <h2 style={{ fontFamily: '"Playfair Display",serif', fontSize: 'clamp(22px,2.5vw,30px)', fontWeight: 700, color: '#122c26', margin: '0 0 32px', textAlign: 'center' }}>
+              Servicios relacionados en Santiago
+            </h2>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px, 100%), 1fr))', gap: 12 }}>
+              {seoData.related.map((r) => (
+                <Link key={r.slug} href={`/servicio/${r.slug}`} style={{ textDecoration: 'none', background: '#fff', borderRadius: 16, padding: '20px 16px', border: '1px solid #e5e7eb', fontFamily: 'Inter', fontSize: 15, fontWeight: 600, color: '#122c26', textAlign: 'center' }}>
+                  {r.nombre}
+                </Link>
+              ))}
+              <Link href={`/servicios/${seoData.hubSlug}`} style={{ textDecoration: 'none', background: '#122c26', borderRadius: 16, padding: '20px 16px', fontFamily: 'Inter', fontSize: 15, fontWeight: 600, color: '#fff', textAlign: 'center' }}>
+                Todos los servicios de {seoData.serviceCategory.toLowerCase()}
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ── OTHER SERVICES IN THIS SECTOR ── */}
-      {sectorSlug && otherServices.length > 0 && (
+      {!neutral && sectorSlug && otherServices.length > 0 && (
         <section style={{ background: '#f4f7f6', padding: '64px 24px' }}>
           <div style={{ maxWidth: 1100, margin: '0 auto' }}>
             <h2 style={{ fontFamily: '"Playfair Display",serif', fontSize: 'clamp(22px,2.5vw,30px)', fontWeight: 700, color: '#122c26', margin: '0 0 8px', textAlign: 'center' }}>
@@ -173,10 +258,12 @@ export default function SEOPageClient({ seoData, faqs = [], enrichmentContent = 
         <div style={{ maxWidth: 680, margin: '0 auto' }}>
           <span className="material-symbols-outlined" style={{ fontSize: 48, color: '#96f996', display: 'block', marginBottom: 16 }}>home_repair_service</span>
           <h2 style={{ fontFamily: '"Playfair Display",serif', fontSize: 'clamp(28px,3.5vw,44px)', fontWeight: 700, color: '#fff', margin: '0 0 16px', lineHeight: 1.1 }}>
-            ¿Listo para resolver su problema hoy?
+            {neutral ? '¿Hablamos de su proyecto?' : '¿Listo para resolver su problema hoy?'}
           </h2>
           <p style={{ fontFamily: 'Inter', color: '#a9cfc2', fontSize: 18, margin: '0 0 40px', lineHeight: 1.6 }}>
-            Un técnico certificado disponible en {location}. Le contactamos en menos de 30 minutos durante horario laboral.
+            {neutral
+              ? 'Escríbanos y coordinamos la evaluación gratis en su casa.'
+              : `Un técnico certificado disponible en ${location}. Le contactamos en menos de 30 minutos durante horario laboral.`}
           </p>
           <div style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap' }}>
             <button
@@ -187,7 +274,7 @@ export default function SEOPageClient({ seoData, faqs = [], enrichmentContent = 
               Solicitar servicio →
             </button>
             <a
-              href="https://wa.me/18492204375?text=Hola%2C%20necesito%20un%20servicio%20de%20SATERI"
+              href={neutral ? waLink(`Hola, necesito ${serviceName.toLowerCase()} en Santiago`) : 'https://wa.me/18492204375?text=Hola%2C%20necesito%20un%20servicio%20de%20SATERI'}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Contactar por WhatsApp"
