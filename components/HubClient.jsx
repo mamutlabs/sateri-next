@@ -6,10 +6,10 @@ import ContactForm from './ContactForm';
 
 export default function HubClient({ hubData, sectorPages }) {
   const router = useRouter();
-  // `neutral`: grupos de servicios nuevos; sin promesas no confirmadas.
+  // `neutral`: grupos de servicios nuevos (formulario con "Servicio General").
   const neutral = Boolean(hubData.neutral);
   const formProps = neutral
-    ? { initialService: hubData.formService, initialDescription: `Servicio: ${hubData.category}. `, subtitle: 'Le contactamos para coordinar la evaluación gratis.' }
+    ? { initialService: hubData.formService, initialDescription: `Servicio: ${hubData.category}. `, subtitle: 'Le contactamos en menos de 30 minutos en horario laboral para coordinar la evaluación gratis.' }
     : { initialService: hubData.category };
 
   const scrollToForm = () => {
@@ -68,7 +68,7 @@ export default function HubClient({ hubData, sectorPages }) {
               Nuestros servicios de {hubData.category.toLowerCase()}
             </h2>
             <p style={{ fontFamily: 'Inter', color: '#6b7280', fontSize: 16 }}>
-              {neutral ? 'Evaluación gratis en su casa, en toda Santiago de los Caballeros.' : 'Todo lo que necesita en un solo lugar, con garantía y técnicos certificados.'}
+              {neutral ? 'Evaluación gratis, garantía de 90 días y técnicos certificados en toda Santiago de los Caballeros.' : 'Todo lo que necesita en un solo lugar, con garantía y técnicos certificados.'}
             </p>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))', gap: 24 }}>
@@ -184,7 +184,7 @@ export default function HubClient({ hubData, sectorPages }) {
             ¿Necesita {hubData.category.toLowerCase()} en Santiago?
           </h2>
           <p style={{ fontFamily: 'Inter', color: '#a9cfc2', fontSize: 18, margin: '0 0 40px', lineHeight: 1.6 }}>
-            {neutral ? 'Escríbanos y coordinamos la evaluación gratis en su casa.' : 'Un técnico certificado disponible hoy. Le contactamos en menos de 30 minutos durante horario laboral.'}
+            {neutral ? 'Le respondemos en menos de 30 minutos en horario laboral. Evaluación gratis y garantía de 90 días.' : 'Un técnico certificado disponible hoy. Le contactamos en menos de 30 minutos durante horario laboral.'}
           </p>
           <div style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap' }}>
             <button onClick={scrollToForm} style={{ background: '#96f996', color: '#122c26', fontFamily: 'Inter', fontWeight: 700, fontSize: 16, padding: '18px 40px', borderRadius: 9999, border: 0, cursor: 'pointer', boxShadow: '0 4px 24px rgba(150,249,150,.3)' }}>

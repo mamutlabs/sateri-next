@@ -23,14 +23,16 @@ const AC_CATEGORIES = ['Climatización', 'Refrigeración Comercial'];
 // Formulario para servicios nuevos: el campo "servicio" del Google Form solo
 // conoce las opciones del menú, así que se envía "Servicio General" y el
 // nombre del servicio va escrito en la descripción.
-const NEUTRAL_FORM_SUBTITLE = 'Le contactamos para coordinar la evaluación gratis.';
+const NEUTRAL_FORM_SUBTITLE = 'Le contactamos en menos de 30 minutos en horario laboral para coordinar la evaluación gratis.';
 
 const waLink = (text) => `https://wa.me/18492204375?text=${encodeURIComponent(text)}`;
 
 export default function SEOPageClient({ seoData, faqs = [], enrichmentContent = [] }) {
   const router = useRouter();
-  // `neutral`: páginas de lib/servicios-nuevos.js. No muestran bloques con
-  // promesas que no están confirmadas para esos servicios.
+  // `neutral`: páginas de lib/servicios-nuevos.js (contenido propio, sin las
+  // plantillas viejas). Garantía 90 días, técnicos certificados, seguro y
+  // respuesta < 30 min confirmados por el dueño el 14 dic 2026.
+  // WhatsAppCapture sigue oculto: sus ofertas no están confirmadas.
   const neutral = Boolean(seoData.neutral);
   const serviceName = neutral ? seoData.nombre : seoData.h1.split(' en ')[0];
   const location = neutral ? 'Santiago de los Caballeros' : (seoData.h1.split(' en ')[1] || 'Santiago');
@@ -198,7 +200,7 @@ export default function SEOPageClient({ seoData, faqs = [], enrichmentContent = 
       {isAC && <BTUCalculator compact onRequestService={scrollToForm} />}
 
       {/* ── TRUST SIGNALS (E-E-A-T) ── */}
-      {!neutral && <TrustSignals serviceName={serviceName} />}
+      <TrustSignals serviceName={serviceName} />
 
       {/* ── WHATSAPP CAPTURE ── */}
       {!neutral && <WhatsAppCapture />}
@@ -262,7 +264,7 @@ export default function SEOPageClient({ seoData, faqs = [], enrichmentContent = 
           </h2>
           <p style={{ fontFamily: 'Inter', color: '#a9cfc2', fontSize: 18, margin: '0 0 40px', lineHeight: 1.6 }}>
             {neutral
-              ? 'Escríbanos y coordinamos la evaluación gratis en su casa.'
+              ? 'Le respondemos en menos de 30 minutos en horario laboral. Evaluación gratis y garantía de 90 días.'
               : `Un técnico certificado disponible en ${location}. Le contactamos en menos de 30 minutos durante horario laboral.`}
           </p>
           <div style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap' }}>
