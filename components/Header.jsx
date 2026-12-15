@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
 import { useRouter } from 'next/navigation';
+import LlamarButton from './LlamarButton';
 
 const SateriHeader = () => {
   const router = useRouter();
@@ -66,10 +67,16 @@ const SateriHeader = () => {
             <span style={{ color: 'rgba(18,44,38,.6)', fontWeight: 500 }}>Servicios Premium</span>
             <span onClick={() => router.push('/blog')} style={{ color: 'rgba(18,44,38,.6)', fontWeight: 500, cursor: 'pointer' }}>Blog</span>
           </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <LlamarButton ubicacion="encabezado" style={{
+            background: '#96f996', color: '#122c26', fontFamily: 'Inter', fontWeight: 700,
+            fontSize: 12, padding: '10px 16px', borderRadius: 9999, whiteSpace: 'nowrap'
+          }}><span className="header-llamar-texto">Llamar</span></LlamarButton>
           <button onClick={() => setModalOpen(true)} className="header-cta" style={{
             background: '#122c26', color: '#fff', fontFamily: 'Inter', fontWeight: 700,
             fontSize: 12, padding: '10px 18px', borderRadius: 9999, border: 0, cursor: 'pointer', whiteSpace: 'nowrap'
           }}>Descargar App</button>
+          </div>
         </div>
       </header>
 

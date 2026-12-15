@@ -229,7 +229,8 @@ const HeroSearch = ({ pages = [], onSelectService, categoryHubs = {} }) => {
           {[
             ['shield_person', 'Técnicos auditados'],
             ['verified', 'Garantía por escrito'],
-            ['schedule', 'Atención el mismo día']
+            ['schedule', 'Atención el mismo día'],
+            ['search_check', 'Diagnóstico gratis']
           ].map(([ico, t]) => (
             <div key={t} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span className="material-symbols-outlined" style={{ color: '#96f996', fontSize: 18 }}>{ico}</span>

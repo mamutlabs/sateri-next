@@ -13,14 +13,14 @@ const CATEGORIES = [
   {
     key: 'plomeria', name: 'Plomería', serviceCategory: 'Plomería', icon: 'plumbing',
     image: 'https://images.unsplash.com/photo-1585704032915-c3400ca199e7?auto=format&fit=crop&w=1200&q=80',
-    blurb: 'Emergencias 24h, destapes con máquina, fugas y bombas de agua.',
-    services: ['Plomero 24 horas', 'Destape con máquina', 'Filtraciones', 'Bombas de agua']
+    blurb: 'Destapes con máquina, fugas, filtraciones y bombas de agua.',
+    services: ['Plomero a domicilio', 'Destape con máquina', 'Filtraciones', 'Bombas de agua']
   },
   {
     key: 'electricidad', name: 'Electricidad', serviceCategory: 'Electricidad', icon: 'electrical_services',
     image: 'https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=1200&q=80',
     blurb: 'Cortocircuitos, breakers, paneles y diagnóstico seguro.',
-    services: ['Electricista 24h', 'Cortocircuitos', 'Breakers y paneles', 'Lámparas y abanicos']
+    services: ['Electricista a domicilio', 'Cortocircuitos', 'Breakers y paneles', 'Lámparas y abanicos']
   },
   {
     key: 'linea-blanca', name: 'Línea Blanca', serviceCategory: 'Línea Blanca', icon: 'kitchen',

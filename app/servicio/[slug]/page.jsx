@@ -5,6 +5,7 @@ import { getOgImage } from '@/lib/og-images';
 import { getAllHubs } from '@/lib/hub-data';
 import { getSantiagoPage, getAllSantiagoSlugs } from '@/lib/santiago-pages';
 import { getServicioNuevo, getAllServiciosNuevosSlugs } from '@/lib/servicios-nuevos';
+import { quitar24HorasDoc } from '@/lib/sin-24-horas';
 import SEOPageClient from '@/components/SEOPageClient';
 
 export const revalidate = 86400;
@@ -17,7 +18,7 @@ const FAQ_BY_CATEGORY = {
   ],
   'Plomería': [
     { q: '¿Atienden emergencias de plomería el mismo día?', a: 'Sí, atendemos emergencias de plomería el mismo día en Santiago. Contáctenos por WhatsApp para asignación inmediata.' },
-    { q: '¿Trabajan los sábados?', a: 'Sí, atendemos sábados de 9am a 2pm. Para urgencias fuera de horario, contáctenos por WhatsApp.' },
+    { q: '¿Trabajan los sábados?', a: 'Sí, atendemos sábados de 9am a 2pm. Fuera de horario puede escribirnos por WhatsApp y le respondemos al iniciar la jornada.' },
     { q: '¿Cuál es el proceso para contratar el servicio?', a: 'Complete el formulario o contáctenos por WhatsApp, le asignamos un técnico certificado y le confirmamos la hora de llegada.' },
   ],
   'Electricidad': [
@@ -55,7 +56,12 @@ const FAQ_BY_CATEGORY = {
  * 3. Páginas de Santiago (lib/santiago-pages.js).
  */
 async function getPageData(slug) {
-  return getServicioNuevo(slug) || (await getDocument('pages', slug)) || getSantiagoPage(slug);
+  const nuevo = getServicioNuevo(slug);
+  if (nuevo) return nuevo;
+  const firestoreDoc = await getDocument('pages', slug);
+  // Las páginas de Firestore dicen "24 Horas" y SATERI no da servicio 24h.
+  if (firestoreDoc) return quitar24HorasDoc(firestoreDoc);
+  return getSantiagoPage(slug);
 }
 
 export async function generateStaticParams() {
